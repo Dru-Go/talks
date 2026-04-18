@@ -1,0 +1,121 @@
+Go Testing & CI
+Working with Test Containers
+18 Apr 2026
+
+Dera Adugna
+deamking@icloud.com
+https://world-rose.vercel.app/
+@dru_go5
+
+* Welcome to Gophercon Ethiopia
+
+.image slide/Logo.png 
+
+* Foundations of Go’s Testing Package
+
+- Go ships a first-class testing package — no extra frameworks required
+- testing.T is your core tool:
+	t.Run() → subtests with clear names
+	t.Parallel() → fast concurrent tests
+	t.Error / t.Fatal / t.Skip
+
+- TestMain(m *testing.M) → one-time setup/teardown per package
+
+- Built-in flags you should love:
+	- go test -race (race detector)
+	- go test -cover
+	- go test -v -count=1
+
+* Section 2: Best Practices writing go tests
+
+Wrong approach to writing tests
+
+.play -numbers -edit tests/simple.test.go
+
+* Section 2: Best Practices writing go tests
+
+Writing Table Driven Tests
+
+.play -numbers -edit tests/table.test.go
+
+* Section 3: Mocks test the mock, not your real system
+
+History of mocks
+Doing integration tests was difficult. Setting up mock databases, and other external dependencies was not as easy. 
+
+By stripping away external dependencies (like databases or APIs), unit tests ensure that a bug is definitely in your logic, not the network or the environment.
+
+What Mocks don't test for
+
+- Raw SQL has syntax errors
+- JSONB operators are misused
+- Transaction isolation causes deadlocks
+
+
+* Section 4: Integration Tests 
+
+Getting a database for testing
+- Local database
+- In-memory mock
+- Docker!
+
+
+* Section 5: What usually go wrong?
+
+- Host port conflicts
+- Not ready container / service
+- Resource leak (the container keeps running)
+- Stale data (if reusing the same container)
+- Starting mechanism both for CI and a local machine
+
+
+* Testcontainers - Go - The Modern Solution
+
+What are test containers
+
+- Spin up real Postgres, Redis, Kafka, etc. inside your tests
+- Same code runs locally and in CI
+- Zero maintenance compared to mocks
+- Official modules (Postgres, Redis, etc.) make it clean
+
+
+* Defining the imports
+
+.code -edit tests/test_suite/container_imports.go 
+
+
+* Defining the structs and methods
+
+.code -edit tests/test_suite/container_struct.go 
+
+
+
+* Performance – Container Reuse & Snapshots for CI
+
+
+Set `TESTCONTAINERS_REUSE_ENABLE=true` locally
+
+`TESTCONTAINERS_RYUK_DISABLED=true` for local persistence
+
+In CI: keep Ryuk enabled for clean teardown
+
+Snapshots (Postgres module): instant reset for parallel tests
+
+Code snippet:
+.code -edit tests/test_suite/container_reuse.go
+
+* Testing in Parallel 
+
+`t.Parallel() works great here` 
+
+.code -numbers tests/test.parallel.go
+
+* CI - Github Action workflows
+
+.code -numbers ci/actions.yml
+
+* Conclusion
+
+Thank you for your undivided attention
+
+
